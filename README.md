@@ -1,5 +1,8 @@
 # pg_upgrade — Containerized PostgreSQL Upgrade Utility
 
+[![CI](https://github.com/abhsss96/postgres-upgrade-kit/actions/workflows/pg-upgrade.yml/badge.svg)](https://github.com/abhsss96/postgres-upgrade-kit/actions/workflows/pg-upgrade.yml)
+[![Docker](https://img.shields.io/docker/v/abhsss/pg-upgrade/latest?label=Docker%20Hub)](https://hub.docker.com/repository/docker/abhsss/pg-upgrade/general)
+
 A Docker-based toolkit that automates upgrading PostgreSQL databases using `pg_upgrade`, built for teams running **containerized PostgreSQL in production**.
 
 ---
