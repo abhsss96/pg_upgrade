@@ -2,6 +2,10 @@
 
 [![CI](https://github.com/abhsss96/postgres-upgrade-kit/actions/workflows/pg-upgrade.yml/badge.svg)](https://github.com/abhsss96/postgres-upgrade-kit/actions/workflows/pg-upgrade.yml)
 [![Docker](https://img.shields.io/docker/v/abhsss/pg-upgrade/latest?label=Docker%20Hub)](https://hub.docker.com/repository/docker/abhsss/pg-upgrade/general)
+[![Docker Pulls](https://img.shields.io/docker/pulls/abhsss/pg-upgrade)](https://hub.docker.com/repository/docker/abhsss/pg-upgrade/general)
+[![Docker Image Size](https://img.shields.io/docker/image-size/abhsss/pg-upgrade/latest)](https://hub.docker.com/repository/docker/abhsss/pg-upgrade/general)
+[![GitHub Issues](https://img.shields.io/github/issues/abhsss96/postgres-upgrade-kit)](https://github.com/abhsss96/postgres-upgrade-kit/issues)
+[![Last Commit](https://img.shields.io/github/last-commit/abhsss96/postgres-upgrade-kit)](https://github.com/abhsss96/postgres-upgrade-kit/commits/master)
 
 A Docker-based toolkit that automates upgrading PostgreSQL databases using `pg_upgrade`, built for teams running **containerized PostgreSQL in production**.
 
@@ -69,6 +73,18 @@ Pull any image with:
 docker pull abhsss/pg-upgrade:<tag>
 # e.g.
 docker pull abhsss/pg-upgrade:13-to-16
+```
+
+All available tags:
+
+```
+9.6-to-12, 9.6-to-13, 9.6-to-14, 9.6-to-15, 9.6-to-16
+10-to-14, 10-to-15, 10-to-16
+11-to-14, 11-to-15, 11-to-16
+12-to-14, 12-to-15, 12-to-16
+13-to-15, 13-to-16
+14-to-16
+15-to-16
 ```
 
 See [Adding a New Upgrade Path](#adding-a-new-upgrade-path) to request or contribute additional paths.
