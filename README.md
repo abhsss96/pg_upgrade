@@ -11,6 +11,16 @@ A Docker-based toolkit that automates upgrading PostgreSQL databases using `pg_u
 
 ---
 
+## Why Use This Kit?
+
+* **Binary Isolation:** Automatically bundles the correct old and new PostgreSQL binaries in a single run-time image.
+* **Broad Extension Compatibility:** Handles compiled and operational extensions (such as `PostGIS`, `pg_partman`, `pgrouting`, `pg_repack`, and `pgvector`) and resolves shared library (`.so`) dependencies dynamically.
+* **OS Independence:** Solves GLIBC/ICU version mismatches that occur when running old binaries on newer Debian-based runtime environments.
+* **End-to-End Validation:** Includes pre-upgrade dry runs and post-upgrade schema-integrity assertions out of the box.
+* **Zero-Downtime Potential:** Supports Postgres' high-performance Link Mode (`-k`), reducing migration times for multi-terabyte databases to mere seconds.
+
+---
+
 ## The Problem
 
 Upgrading PostgreSQL across major versions in a containerized environment is painful:
@@ -50,6 +60,29 @@ The upgrade runs as three container steps sharing data through Docker volumes:
 │  Prints a per-database size report on completion.                │
 └──────────────────────────────────────────────────────────────────┘
 ```
+
+---
+
+## Extension & Library Compatibility
+
+Upgrading clusters containing compiled extensions is typically complex because `pg_upgrade` loads shared library objects (`.so`) associated with both database engines.
+
+### Dynamic Multi-Extension Support
+This toolkit natively supports installing and configuring multiple extensions simultaneously. You can supply a comma-separated list of packages to the `EXTENSIONS` build-arg during image compilation:
+
+```bash
+# Example: Building an upgrade image containing multiple pre-configured extensions
+docker build \
+  --build-arg OLD_PG_VERSION=13 \
+  --build-arg NEW_PG_VERSION=16 \
+  --build-arg EXTENSIONS=postgis,pg_partman,pgrouting,pg_repack,pgvector \
+  -t pg-upgrade:13-to-16-extended .
+```
+
+### How this Kit Solves Dynamic Linking:
+* During **Stage 1 (Build)**, our `Dockerfile` locates the exact shared object paths for installed extensions (`PostGIS`, `pg_partman`, `pgrouting`, `pg_repack`, `pgvector`, etc.) inside the old base image.
+* It collects and copies these `.so` libraries (and intermediate dependencies) into isolated paths inside the target container.
+* In **Stage 2 (Runtime)**, it configures `ldconfig` to dynamically register these fallback paths. This allows the old binaries to find older dependent system libraries even on newer target system OS levels without causing dynamic linker errors (`ld.so: object ... not found`).
 
 ---
 
@@ -192,6 +225,10 @@ spec:
   template:
     spec:
       restartPolicy: Never
+      securityContext:
+        runAsUser: 999  # Ensures execution matches postgres OS UID
+        runAsGroup: 999
+        fsGroup: 999
       containers:
         - name: pg-upgrade
           image: abhsss/pg-upgrade:9.6-to-16
@@ -216,6 +253,10 @@ spec:
   template:
     spec:
       restartPolicy: Never
+      securityContext:
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
       containers:
         - name: pg-upgrade
           image: abhsss/pg-upgrade:9.6-to-16
@@ -226,10 +267,10 @@ spec:
             - name: pg-new-data
               mountPath: /var/lib/postgresql/16/main
       volumes:
-        - name: pg-old-data
+        - name: old-volume
           persistentVolumeClaim:
             claimName: pg-old-data
-        - name: pg-new-data
+        - name: new-volume
           persistentVolumeClaim:
             claimName: pg-new-data
 ```
@@ -245,6 +286,10 @@ spec:
   template:
     spec:
       restartPolicy: Never
+      securityContext:
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
       containers:
         - name: pg-upgrade
           image: abhsss/pg-upgrade:9.6-to-16
@@ -396,4 +441,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for a full walkthrough including how to t
 
 ## Contributing
 
-Contributions for additional upgrade paths, new extension support, improved verification queries, or production hardening are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup instructions and guidelines.
+Contributions for additional upgrade paths, new extension support, improved verification queries, or production hardening are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup instructions, local execution guidelines, multi-platform testing workflows (ARM64/AMD64), and step-by-step pull request checklists.
